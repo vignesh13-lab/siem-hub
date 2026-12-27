@@ -13,12 +13,32 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # the strict check compares against the base branch
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
           cache: pip
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: explorer/package-lock.json
       - run: pip install -r requirements.txt
-      - run: mkdocs build --strict
+      # Pull requests: files added or changed must meet the upload standard.
+      - if: github.event_name == 'pull_request'
+        run: python scripts/check_frontmatter.py --changed "origin/$BASE_REF"
+        env:
+          BASE_REF: ${{ github.base_ref }}
+      - if: github.event_name != 'pull_request'
+        run: python scripts/check_frontmatter.py
+      - run: python scripts/build_data.py
+      - run: npm ci
+        working-directory: explorer
+      # Explorer at the site root, MkDocs guides under /docs/.
+      - run: npm run build -- --outDir ../site --emptyOutDir
+        working-directory: explorer
+      - run: mkdocs build --strict --site-dir site/docs
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site

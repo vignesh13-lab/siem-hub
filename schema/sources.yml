@@ -1,0 +1,42 @@
+# Maps repo folders to a platform and content type, so files are indexed
+# where contributors already put them. First matching rule wins.
+#
+# path: glob from the repo root. * = one folder level, ** = any depth.
+#       Start every path with a real folder name, not a wildcard.
+# platform / type / category: values from vocabulary.yml.
+# Front matter in a Markdown file overrides these defaults.
+
+rules:
+  # Splunk
+  - { path: "Splunk/Usecases/**",            platform: splunk, type: detection }
+  - { path: "Splunk/Dashboards/**",          platform: splunk, type: dashboard }
+  - { path: "OT-Splunk-Detections/**",       platform: splunk, type: detection, category: [ot] }
+
+  # Microsoft
+  - { path: "Sentinel/AnalyticalRules/AI Usecases/**", platform: sentinel, type: detection, category: [ai] }
+  - { path: "Sentinel/AnalyticalRules/**",   platform: sentinel, type: detection }
+  - { path: "Sentinel/HuntingQueries/**",    platform: sentinel, type: hunting }
+  - { path: "Microsoft XDR/AdvancedHuntingQueries/**", platform: defender, type: hunting }
+
+  # CrowdStrike Next-Gen SIEM
+  - { path: "CrowdstrikeNGSIEM/Queries/**",            platform: crowdstrike, type: detection }
+  - { path: "CrowdstrikeNGSIEM/Queries-Only/**",       platform: crowdstrike, type: hunting }
+  - { path: "CrowdstrikeNGSIEM/Dashboards-Only/**",    platform: crowdstrike, type: dashboard }
+  - { path: "CrowdstrikeNGSIEM/Parsers/**",            platform: crowdstrike, type: parser }
+  - { path: "CrowdstrikeNGSIEM/Parsers-Only/**",       platform: crowdstrike, type: parser }
+  - { path: "CrowdstrikeNGSIEM/Config-Samples/Lookup-Files/**", platform: crowdstrike, type: lookup }
+  - { path: "CrowdstrikeNGSIEM/Config-Samples/**",     platform: crowdstrike, type: enabler }
+  - { path: "CrowdstrikeNGSIEM/Log-Sources/**",        platform: crowdstrike, type: enabler }
+  - { path: "CrowdstrikeNGSIEM/CrowdStrike-Query-Language-Map/**", platform: crowdstrike, type: reference }
+
+  # Shared content, any platform
+  - { path: "SOPs/**",          type: sop }
+  - { path: "POCs/**",          type: poc }
+  - { path: "Accelerators/**",  type: accelerator }
+  - { path: "Enablers/**",      type: enabler }
+  - { path: "Guides/**",        type: doc }
+
+# Never indexed, even inside the folders above.
+ignore:
+  - "**/.gitkeep"
+  - "**/.DS_Store"

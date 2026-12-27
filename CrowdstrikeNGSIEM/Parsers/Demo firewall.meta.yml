@@ -1,0 +1,5 @@
+summary: Parses key-value logs from the demo firewall into standard fields.
+status: testing
+owner: SOC Engineering
+last_reviewed: 2026-12-01
+source_type: [firewall]

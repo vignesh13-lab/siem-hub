@@ -1,0 +1,107 @@
+# Allowed values for content metadata.
+# The validator rejects anything not listed here, and the explorer builds its
+# filters and labels from this file. Edit here to add a platform, sector, etc.
+
+repo_url: https://github.com/vignesh13-lab/siem-hub
+default_branch: main
+
+types:
+  detection: Detection
+  hunting: Hunting query
+  dashboard: Dashboard
+  parser: Parser
+  lookup: Lookup
+  enabler: Enabler
+  reference: Query reference
+  sop: SOP
+  poc: POC
+  accelerator: Accelerator
+  doc: Doc
+
+# langs: code block languages in Markdown that count as a query for this platform.
+platforms:
+  splunk:      { label: Splunk,       language: SPL, langs: [spl, splunk] }
+  sentinel:    { label: Sentinel,     language: KQL, langs: [kql, kusto] }
+  defender:    { label: Defender XDR, language: KQL, langs: [kql, kusto] }
+  crowdstrike: { label: CrowdStrike,  language: CQL, langs: [cql, logscale, humio] }
+
+# Use case category: groups that cut across platforms.
+categories:
+  it: IT
+  ot: OT
+  ai: AI
+  cloud: Cloud
+
+# Sector, called FMO by the team. "all" matches every sector filter.
+fmo:
+  all: All sectors
+  banking: Banking
+  healthcare: Healthcare
+  insurance: Insurance
+
+source_types:
+  windows: Windows
+  linux: Linux
+  macos: macOS
+  edr: EDR
+  identity: Identity
+  firewall: Firewall
+  proxy: Proxy
+  dns: DNS
+  email: Email
+  cloud: Cloud
+  ot: OT network
+  application: Application
+
+# MITRE ATT&CK Enterprise tactics.
+tactics:
+  reconnaissance: { id: TA0043, label: Reconnaissance }
+  resource-development: { id: TA0042, label: Resource Development }
+  initial-access: { id: TA0001, label: Initial Access }
+  execution: { id: TA0002, label: Execution }
+  persistence: { id: TA0003, label: Persistence }
+  privilege-escalation: { id: TA0004, label: Privilege Escalation }
+  defense-evasion: { id: TA0005, label: Defense Evasion }
+  credential-access: { id: TA0006, label: Credential Access }
+  discovery: { id: TA0007, label: Discovery }
+  lateral-movement: { id: TA0008, label: Lateral Movement }
+  collection: { id: TA0009, label: Collection }
+  command-and-control: { id: TA0011, label: Command and Control }
+  exfiltration: { id: TA0010, label: Exfiltration }
+  impact: { id: TA0040, label: Impact }
+
+# Optional display names for technique IDs. Unknown IDs still work.
+technique_names:
+  T0836: Modify Parameter (ICS)
+  T1059.001: PowerShell
+  T1070.001: Clear Windows Event Logs
+  T1078: Valid Accounts
+  T1110: Brute Force
+  T1110.003: Password Spraying
+  T1213: Data from Information Repositories
+  T1565.002: Transmitted Data Manipulation
+
+severity: [low, medium, high, critical]
+status: [draft, testing, production, deprecated]
+
+# The upload standard. New or changed files must meet it (checked on pull
+# requests); older files that don't are labelled "needs metadata".
+#   fields:   front matter that must be filled in
+#   sections: "## " headings that must exist and have content (Markdown only)
+#   query:    the file must contain a query for its platform
+standard:
+  all: [summary, owner, status, last_reviewed]
+  types:
+    detection:   { fields: [severity, fmo, source_type, tactics, techniques], sections: [Description, Tuning, Response], query: true }
+    hunting:     { fields: [source_type, tactics], sections: [Description, Investigation], query: true }
+    dashboard:   { fields: [source_type] }
+    parser:      { fields: [source_type] }
+    lookup:      { }
+    enabler:     { fields: [platforms, source_type], sections: [Overview, Steps, Validation] }
+    reference:   { sections: [Syntax, Example] }
+    sop:         { sections: [Purpose, Steps, Escalation] }
+    poc:         { fields: [platforms], sections: [Objective, Steps, Expected result] }
+    accelerator: { fields: [platforms, related], sections: [Overview, Deployment] }
+    doc:         { }
+  # File names: letters, digits, spaces and - _ . ( ) only.
+  filename: '^[A-Za-z0-9][A-Za-z0-9 ._()-]*$'

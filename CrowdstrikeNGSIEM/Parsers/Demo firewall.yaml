@@ -1,0 +1,7 @@
+name: demo-firewall
+script: |
+  kvParse()
+  | parseTimestamp(field=ts, format="yyyy-MM-dd'T'HH:mm:ssZ")
+  | rename(field=src, as=source.ip)
+  | rename(field=dst, as=destination.ip)
+tagFields: [vendor]

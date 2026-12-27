@@ -1,0 +1,5 @@
+title: Scanner allowlist
+summary: Scanner IPs to exclude from authentication detections.
+status: production
+owner: SOC Engineering
+last_reviewed: 2026-11-02

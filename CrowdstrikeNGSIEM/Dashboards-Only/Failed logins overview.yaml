@@ -1,0 +1,8 @@
+name: Failed logins overview (demo)
+sections:
+  - title: Failed logins
+    widgets:
+      - type: timechart
+        query: "#event_simpleName=UserLogonFailed2 | timeChart(span=1h)"
+      - type: table
+        query: "#event_simpleName=UserLogonFailed2 | top(RemoteAddressIP4, limit=10)"
