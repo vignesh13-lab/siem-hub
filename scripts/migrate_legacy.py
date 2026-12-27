@@ -20,32 +20,14 @@ import argparse
 import re
 import sys
 
+from itemwriter import LIST_KEYS, hints, required_fields
 from siemhub import FRONT_MATTER, H1, H2, ROOT, SIDECAR, load_items, load_schema
 
-LIST_KEYS = {"fmo", "source_type", "tactics", "techniques", "platforms", "related", "category"}
 TECHNIQUE_IN_TEXT = re.compile(r"\bT\d{4}(?:\.\d{3})?\b")
 
 
-def hints(vocab):
-    return {
-        "summary": "one line on what this is",
-        "owner": "team or person",
-        "status": " | ".join(vocab["status"]),
-        "last_reviewed": "date, e.g. 2026-12-01",
-        "severity": " | ".join(vocab["severity"]),
-        "fmo": " | ".join(vocab["fmo"]),
-        "source_type": " | ".join(vocab["source_types"]),
-        "tactics": "MITRE tactic names, e.g. credential-access (see schema/vocabulary.yml)",
-        "techniques": "MITRE IDs, e.g. T1110",
-        "platforms": " | ".join(vocab["platforms"]),
-        "related": "other files by path",
-    }
-
-
-def required_fields(item, vocab):
-    std = vocab["standard"]
-    spec = std["types"].get(item["type"], {}) or {}
-    return std["all"] + spec.get("fields", [])
+def required_fields_for(item, vocab):
+    return required_fields(item["type"], vocab)
 
 
 def field_lines(keys, item, vocab, text):
@@ -64,7 +46,7 @@ def field_lines(keys, item, vocab, text):
 
 def missing_keys(item, vocab, meta_keys):
     """Required keys that are absent from the file. Present-but-empty keys are left alone."""
-    return [k for k in required_fields(item, vocab) if k not in meta_keys]
+    return [k for k in required_fields_for(item, vocab) if k not in meta_keys]
 
 
 def migrate_markdown(item, vocab, text):

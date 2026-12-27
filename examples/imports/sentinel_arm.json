@@ -1,0 +1,18 @@
+{
+  "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+  "resources": [
+    {
+      "type": "Microsoft.OperationalInsights/workspaces/providers/alertRules",
+      "kind": "Scheduled",
+      "properties": {
+        "displayName": "Rare process: \"rundll32\" with no arguments",
+        "description": "rundll32 started without arguments, often process injection.",
+        "severity": "High",
+        "enabled": true,
+        "query": "DeviceProcessEvents\n| where FileName =~ \"rundll32.exe\" and ProcessCommandLine endswith \"rundll32.exe\"",
+        "tactics": ["DefenseEvasion", "PrivilegeEscalation", "MadeUpTactic"],
+        "techniques": ["T1055"]
+      }
+    }
+  ]
+}

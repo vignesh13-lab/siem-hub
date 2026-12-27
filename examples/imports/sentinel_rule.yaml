@@ -1,0 +1,17 @@
+# Sample Sentinel analytics rule (Azure-Sentinel repo format, demo values)
+id: 00000000-0000-0000-0000-000000000001
+name: Mass download from SharePoint
+description: |
+  A user downloads an unusual number of files in one hour.
+severity: Medium
+status: Available
+tactics:
+  - Collection
+  - Exfiltration
+relevantTechniques:
+  - T1530
+query: |
+  OfficeActivity
+  | where Operation == "FileDownloaded"
+  | summarize Files = count() by UserId, bin(TimeGenerated, 1h)
+  | where Files > 200
