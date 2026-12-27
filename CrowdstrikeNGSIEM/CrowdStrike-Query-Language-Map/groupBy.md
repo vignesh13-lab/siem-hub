@@ -1,14 +1,25 @@
+---
+summary: Groups events by fields and runs aggregate functions.
+status: production
+owner: SOC Engineering
+last_reviewed: 2026-12-01
+---
+
 # groupBy
 
-Groups events by one or more fields and runs aggregate functions. The Splunk equivalent is `stats ... by`.
+## Syntax
+
+```cql
+groupBy([field1, field2], function=[count(as=total)])
+```
+
+## Example
 
 ```cql
 #event_simpleName=ProcessRollup2
 | groupBy([ComputerName], function=count(as=processes))
 ```
 
-Splunk:
+## Equivalent in other SIEMs
 
-```spl
-index=demo_edr | stats count as processes by ComputerName
-```
+Splunk: `stats count by ComputerName`. KQL: `summarize count() by ComputerName`.

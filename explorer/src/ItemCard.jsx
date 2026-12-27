@@ -7,8 +7,8 @@ export function Badges({ item, vocab }) {
       {item.severity && <span className={`tag sev-${item.severity}`}>{item.severity}</span>}
       {item.status && <span className={`tag status-${item.status}`}>{item.status}</span>}
       {item.needs_metadata && (
-        <span className="tag nometa" title="Add front matter so this shows up in more filters">
-          needs metadata
+        <span className="tag nometa" title="Not yet at the upload standard">
+          not standard
         </span>
       )}
       {isStale(item) && (

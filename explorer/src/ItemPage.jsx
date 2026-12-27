@@ -84,10 +84,15 @@ export default function ItemPage({ data, id }) {
           )}
         </div>
         <aside className="facts">
-          {item.needs_metadata && (
-            <p className="hint">
-              This file has little or no front matter, so it only appears under platform and type filters.
-            </p>
+          {item.missing.length > 0 && (
+            <div className="hint">
+              <strong>Not yet at the upload standard.</strong> Missing:
+              <ul>
+                {item.missing.map((m) => (
+                  <li key={m}>{m}</li>
+                ))}
+              </ul>
+            </div>
           )}
           <dl>
             {rows.map(([k, v]) => (

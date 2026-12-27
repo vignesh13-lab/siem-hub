@@ -84,7 +84,24 @@ technique_names:
 severity: [low, medium, high, critical]
 status: [draft, testing, production, deprecated]
 
-# Items of these types without these fields show as "needs metadata".
-expected:
-  detection: [summary, severity, tactics, techniques]
-  hunting: [summary, tactics]
+# The upload standard. New or changed files must meet it (checked on pull
+# requests); older files that don't are labelled "needs metadata".
+#   fields:   front matter that must be filled in
+#   sections: "## " headings that must exist and have content (Markdown only)
+#   query:    the file must contain a query for its platform
+standard:
+  all: [summary, owner, status, last_reviewed]
+  types:
+    detection:   { fields: [severity, fmo, source_type, tactics, techniques], sections: [Description, Tuning, Response], query: true }
+    hunting:     { fields: [source_type, tactics], sections: [Description, Investigation], query: true }
+    dashboard:   { fields: [source_type] }
+    parser:      { fields: [source_type] }
+    lookup:      { }
+    enabler:     { fields: [platforms, source_type], sections: [Overview, Steps, Validation] }
+    reference:   { sections: [Syntax, Example] }
+    sop:         { sections: [Purpose, Steps, Escalation] }
+    poc:         { fields: [platforms], sections: [Objective, Steps, Expected result] }
+    accelerator: { fields: [platforms, related], sections: [Overview, Deployment] }
+    doc:         { }
+  # File names: letters, digits, spaces and - _ . ( ) only.
+  filename: '^[A-Za-z0-9][A-Za-z0-9 ._()-]*$'

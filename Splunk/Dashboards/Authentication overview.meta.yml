@@ -1,0 +1,5 @@
+summary: Failed logins by source and user.
+status: production
+owner: SOC Engineering
+last_reviewed: 2026-11-02
+source_type: [windows, identity]

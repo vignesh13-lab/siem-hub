@@ -1,0 +1,7 @@
+title: Falcon LogScale Collector syslog config
+summary: Receive syslog on UDP 514 and ship it to Next-Gen SIEM.
+status: testing
+owner: SOC Engineering
+last_reviewed: 2026-12-01
+platforms: [crowdstrike]
+source_type: [firewall, linux]

@@ -5,36 +5,49 @@ Only designated contributors can add content. Every change goes through a pull r
 ## Add content
 
 1. Create a branch.
-2. Put your file in the folder for its platform and type, the same as today. For example, a Splunk use case goes in `Splunk/Usecases/`.
-3. For a Markdown use case, start from `templates/usecase.md`: a `# Title`, then the query in a code block marked `spl`, `kql` or `cql`.
-4. Add front matter if you can. It's optional, but without it the item only shows under the platform and type filters and gets a "needs metadata" label.
-5. Run the checks, then push and open a pull request:
+2. Create the file with the scaffold command. It picks the folder from the type and platform, names the file after the title and fills in today's date:
 
-```bash
-python scripts/check_frontmatter.py
-python scripts/build_data.py
-mkdocs build --strict
+    ```bash
+    python scripts/new_item.py detection "Brute force login attempts" --platform splunk
+    python scripts/new_item.py detection "Modbus write from unapproved host" --platform splunk --category ot
+    python scripts/new_item.py hunting "Encoded PowerShell command line" --platform defender
+    python scripts/new_item.py sop "Account compromise response"
+    python scripts/new_item.py dashboard "Failed logins overview" --platform crowdstrike --file export.yaml
+    ```
+
+3. Replace every `TODO` and fill in each field and section. See the [upload standard](standards.md).
+4. Check your files, then push and open a pull request:
+
+    ```bash
+    python scripts/check_frontmatter.py --changed origin/main
+    ```
+
+You can also copy a file from `templates/` by hand. Put it in the folder for its platform and type.
+
+## Dashboards, parsers and lookups
+
+These files can't hold front matter, so their metadata goes in a sidecar file next to them, with the same name and `.meta.yml` on the end:
+
 ```
+CrowdstrikeNGSIEM/Dashboards-Only/Failed logins overview.yaml
+CrowdstrikeNGSIEM/Dashboards-Only/Failed logins overview.meta.yml
+```
+
+The scaffold command creates both.
 
 ## How files are indexed
 
-`schema/sources.yml` maps folders to a platform and type. For example, everything under `CrowdstrikeNGSIEM/Parsers/` is a CrowdStrike parser. Each file is one item.
+`schema/sources.yml` maps folders to a platform and type. For example, everything under `CrowdstrikeNGSIEM/Parsers/` is a CrowdStrike parser. Each file is one item. The check warns about files in a platform folder that no rule covers; ask a maintainer to add a rule for a new folder.
 
-- **Markdown files**: the title comes from the first `#` heading, or the file name. Code blocks marked `spl`, `kql` or `cql` become query tabs with a Copy button. An unmarked code block counts as the folder's platform.
-- **Query files** (`.spl`, `.kql`, `.cql`, `.txt`) in detection or hunting folders: the whole file is the query.
-- **Other files** (dashboards, parsers, lookups, configs): shown as a preview with a download link.
+## Fixing older content
 
-The check script warns about files under a platform folder that no rule covers. Ask a maintainer to add a rule for a new folder.
+Run this to list every file that doesn't meet the standard yet, and what each one lacks:
 
-## Link related content
-
-List other files by path in `related`, for example the same detection for another SIEM, or its SOP. Links show on both items.
-
-```yaml
-related:
-  - Sentinel/AnalyticalRules/Brute force login attempts.md
-  - SOPs/Account compromise response.md
+```bash
+python scripts/check_frontmatter.py --report
 ```
+
+In the explorer, use the **Standard** filter to find them. When you edit an older file, the pull request check holds it to the standard, so fix what it lists.
 
 ## Sample data only
 

@@ -10,7 +10,19 @@ related: [Splunk/Usecases/Brute force login attempts.md]
 
 # Brute force simulation
 
-Prints fake failed logins as JSON lines from a documentation IP range. It sends nothing over the network.
+## Objective
+
+Prove the brute force detection fires on a password spray.
+
+## Prerequisites
+
+A lab Splunk with an index named `demo_auth`. The script sends nothing over the network.
+
+## Steps
+
+1. Save and run the script: `python generate_events.py > events.json`
+2. Upload `events.json` to `demo_auth`.
+3. Run the detection over the last 24 hours.
 
 ```python
 import datetime, json, random
@@ -25,4 +37,6 @@ for i in range(40):
     }))
 ```
 
-Upload the output to a lab index named `demo_auth` and run the detection.
+## Expected result
+
+One alert for source `192.0.2.10`.

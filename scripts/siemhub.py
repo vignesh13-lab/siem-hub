@@ -15,6 +15,8 @@ SCHEMA = ROOT / "schema"
 FRONT_MATTER = re.compile(r"^---\r?\n(.*?)\r?\n---\r?\n?(.*)$", re.S)
 FENCE = re.compile(r"^(`{3,})[ \t]*([\w+-]*)[^\n]*\n(.*?)^\1[ \t]*$", re.S | re.M)
 H1 = re.compile(r"^#[ \t]+(.+?)[ \t#]*$", re.M)
+H2 = re.compile(r"^##[ \t]+(.+?)[ \t#]*$", re.M)
+SIDECAR = ".meta.yml"
 LIST_FIELDS = ["fmo", "source_type", "tactics", "techniques", "platforms", "related", "category"]
 TEXT_EXT = {".md", ".yaml", ".yml", ".json", ".xml", ".csv", ".txt", ".conf", ".spl", ".kql",
             ".cql", ".py", ".ps1", ".sh", ".toml", ".ini", ".html"}
@@ -60,7 +62,7 @@ def walk(sources):
             if not f.is_file():
                 continue
             rel = f.relative_to(ROOT).as_posix()
-            if any(rx.match(rel) for rx in sources["_ignore"]):
+            if rel.endswith(SIDECAR) or any(rx.match(rel) for rx in sources["_ignore"]):
                 continue
             yield rel, next((r for r in sources["rules"] if r["_re"].match(rel)), None)
 
@@ -114,23 +116,25 @@ def read_item(rel, rule, vocab):
         match = FRONT_MATTER.match(text)
         if match:
             body = match.group(2)
-            try:
-                meta = yaml.safe_load(match.group(1)) or {}
-            except (yaml.YAMLError, ValueError) as exc:  # ValueError: impossible dates
-                errors.append(f"{rel}: invalid front matter ({exc})")
-                meta = {}
-            if not isinstance(meta, dict):
-                errors.append(f"{rel}: front matter must be a mapping")
-                meta = {}
-        body, queries = extract_queries(body, rule_platform, vocab)
+            meta = parse_yaml(match.group(1), rel, errors)
+        # Only detections and hunts have query tabs; elsewhere code blocks are examples.
+        if str(meta.get("type") or rule["type"]) in QUERY_TYPES:
+            body, queries = extract_queries(body, rule_platform, vocab)
         h1 = H1.search(body)
         if h1:
             title = h1.group(1)
             body = body[: h1.start()] + body[h1.end():]
-    elif text is not None and ext in QUERY_EXT and rule_platform and rule["type"] in QUERY_TYPES:
-        queries[rule_platform] = text.strip()
-    elif text is not None and len(text) <= PREVIEW_LIMIT:
-        preview = text
+        # Drop headings left empty, e.g. "## Query" once its code block is extracted.
+        body = drop_empty_sections(body)
+    else:
+        # Non-Markdown files keep their metadata in a sidecar: <name>.meta.yml
+        sidecar = path.with_name(path.stem + SIDECAR)
+        if sidecar.exists():
+            meta = parse_yaml(sidecar.read_text(encoding="utf-8"), sidecar.relative_to(ROOT).as_posix(), errors)
+        if text is not None and ext in QUERY_EXT and rule_platform and rule["type"] in QUERY_TYPES:
+            queries[rule_platform] = text.strip()
+        elif text is not None and len(text) <= PREVIEW_LIMIT:
+            preview = text
 
     for key in LIST_FIELDS:
         meta[key] = as_list(meta.get(key))
@@ -153,9 +157,62 @@ def read_item(rel, rule, vocab):
         "format": ext.lstrip("."),
         "size": path.stat().st_size,
     }
-    expected = vocab.get("expected", {}).get(item["type"], [])
-    item["needs_metadata"] = any(not item.get(f) for f in expected)
+    item["missing"] = missing_for_standard(item, vocab)
+    item["needs_metadata"] = bool(item["missing"])
     return item, errors
+
+
+def drop_empty_sections(body):
+    """Remove headings with no content before the next heading of the same or higher level."""
+    lines = body.split("\n")
+    heading = re.compile(r"^(#{1,6})[ \t]")
+    keep, in_fence = [], False
+    for i, line in enumerate(lines):
+        if line.lstrip().startswith("```"):
+            in_fence = not in_fence
+        m = None if in_fence else heading.match(line)
+        if m:
+            level = len(m.group(1))
+            rest = (l for l in lines[i + 1:] if l.strip())
+            nxt = next(rest, None)
+            nm = heading.match(nxt) if nxt is not None else None
+            if nxt is None or (nm and len(nm.group(1)) <= level):
+                continue
+        keep.append(line)
+    return "\n".join(keep)
+
+
+def parse_yaml(text, where, errors):
+    try:
+        meta = yaml.safe_load(text) or {}
+    except (yaml.YAMLError, ValueError) as exc:  # ValueError: impossible dates like 2026-13-01
+        errors.append(f"{where}: invalid front matter ({exc})")
+        return {}
+    if not isinstance(meta, dict):
+        errors.append(f"{where}: front matter must be a mapping")
+        return {}
+    return meta
+
+
+def missing_for_standard(item, vocab):
+    """List what an item lacks to meet the upload standard in vocabulary.yml."""
+    std = vocab.get("standard") or {}
+    spec = (std.get("types") or {}).get(item["type"], {}) or {}
+    missing = [f"field '{f}'" for f in std.get("all", []) + spec.get("fields", []) if not item.get(f)]
+    if item["format"] == "md":
+        present = [h.lower() for h in H2.findall(item["body"])]
+        for section in spec.get("sections", []):
+            if not any(h.startswith(section.lower()) for h in present):
+                missing.append(f"section '## {section}'")
+    if spec.get("query") and not item["queries"]:
+        missing.append("a query code block")
+    texts = [item["body"], item["title"], str(item.get("summary") or ""), *item["queries"].values()]
+    if any("TODO" in t for t in texts):
+        missing.append("TODO placeholders filled in")
+    name = item["path"].rsplit("/", 1)[-1]
+    if std.get("filename") and not re.match(std["filename"], name):
+        missing.append("a file name with only letters, digits, spaces and - _ . ( )")
+    return missing
 
 
 def load_items(vocab, sources):

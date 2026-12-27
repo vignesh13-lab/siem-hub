@@ -16,7 +16,8 @@ schema/vocabulary.yml   allowed label values
 scripts/                indexer, validator, data builder
 explorer/               Vite + React explorer (site root)
 docs/                   MkDocs guides (site /docs/)
-templates/usecase.md    starting point for a use case
+templates/              one template per content type
+scripts/new_item.py     create a new file in the right place
 ```
 
 ## Run locally

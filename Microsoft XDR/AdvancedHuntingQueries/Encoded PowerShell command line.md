@@ -4,12 +4,15 @@ status: production
 owner: Threat Hunting Team
 last_reviewed: 2026-12-01
 fmo: [all]
+category: [it]
 source_type: [windows, edr]
 tactics: [execution, defense-evasion]
 techniques: [T1059.001]
 ---
 
 # Encoded PowerShell command line
+
+## Query
 
 ```kql
 DeviceProcessEvents
@@ -18,4 +21,10 @@ DeviceProcessEvents
 | project Timestamp, DeviceName, AccountName, InitiatingProcessFileName, ProcessCommandLine
 ```
 
-Check the parent process before escalating; management agents do this too.
+## Description
+
+Attackers encode PowerShell to hide what it runs.
+
+## Investigation
+
+Decode the command, then check the parent process. Management agents do this too.

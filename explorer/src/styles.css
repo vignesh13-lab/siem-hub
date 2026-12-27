@@ -256,3 +256,6 @@ main { max-width: 1240px; margin: 0 auto; padding: 0 24px 64px; }
 .facts code { font-size: 12px; word-break: break-all; }
 .facts .actions { display: flex; flex-direction: column; gap: 6px; margin-top: 12px; }
 .itempage .codebox { margin-bottom: 20px; }
+.facts .hint ul { margin: 4px 0 0; padding-left: 18px; }
+.prose pre { margin: 0 0 16px; padding: 14px 16px; overflow: auto; background: #25282f; color: #e6e9ef; border-radius: 6px; font-size: 13.5px; }
+.prose pre code { padding: 0; background: none; color: inherit; font-size: inherit; font-family: ui-monospace, "Cascadia Code", Consolas, monospace; }

@@ -17,6 +17,8 @@ related:
 
 # Brute force login attempts
 
+## Query
+
 ```spl
 index=demo_auth action=failure
 | bin _time span=10m
@@ -31,3 +33,7 @@ Flags a source IP that fails more than 20 logins across more than 3 accounts in 
 ## Tuning
 
 Exclude vulnerability scanners with the `scanner_allowlist` lookup.
+
+## Response
+
+Follow the account compromise SOP.

@@ -1,0 +1,5 @@
+summary: Failed logon trend and top sources from Falcon sensor events.
+status: production
+owner: SOC Engineering
+last_reviewed: 2026-11-02
+source_type: [windows, edr]

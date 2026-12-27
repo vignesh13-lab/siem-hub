@@ -13,6 +13,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # the strict check compares against the base branch
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -23,7 +25,13 @@ jobs:
           cache: npm
           cache-dependency-path: explorer/package-lock.json
       - run: pip install -r requirements.txt
-      - run: python scripts/check_frontmatter.py
+      # Pull requests: files added or changed must meet the upload standard.
+      - if: github.event_name == 'pull_request'
+        run: python scripts/check_frontmatter.py --changed "origin/$BASE_REF"
+        env:
+          BASE_REF: ${{ github.base_ref }}
+      - if: github.event_name != 'pull_request'
+        run: python scripts/check_frontmatter.py
       - run: python scripts/build_data.py
       - run: npm ci
         working-directory: explorer

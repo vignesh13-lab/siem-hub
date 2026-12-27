@@ -1,13 +1,20 @@
 """Check indexed content and the path rules against schema/vocabulary.yml.
 
-Front matter is optional, but any value given must be allowed.
-Run: python scripts/check_frontmatter.py
+Every value given must be allowed. Files named for strict checking must also
+meet the upload standard (required fields and sections per type).
+
+  python scripts/check_frontmatter.py                     # all files, lenient
+  python scripts/check_frontmatter.py --changed origin/main   # strict for files changed since main
+  python scripts/check_frontmatter.py --strict-all        # strict for every file
+  python scripts/check_frontmatter.py --report            # list files that miss the standard
 """
+import argparse
 import datetime
 import re
+import subprocess
 import sys
 
-from siemhub import load_items, load_schema
+from siemhub import ROOT, SIDECAR, load_items, load_schema
 
 TECHNIQUE = re.compile(r"^T\d{4}(\.\d{3})?$")
 
@@ -60,14 +67,68 @@ def check_item(item, vocab, all_ids):
     return errors
 
 
+def changed_files(base):
+    """Files added, modified or renamed since the merge base with `base`."""
+    out = subprocess.run(
+        ["git", "diff", "--name-only", "--diff-filter=AMR", f"{base}...HEAD"],
+        cwd=ROOT, capture_output=True, text=True, check=True,
+    ).stdout
+    paths = set()
+    for line in out.splitlines():
+        if line.endswith(SIDECAR):
+            # A changed sidecar counts as a change to the file it describes.
+            car = ROOT / line
+            stem = car.name[: -len(SIDECAR)]
+            paths.update(
+                p.relative_to(ROOT).as_posix()
+                for p in car.parent.glob(f"{stem}.*")
+                if not p.name.endswith(SIDECAR)
+            )
+        else:
+            paths.add(line)
+    return paths
+
+
+def orphan_sidecars(sources):
+    roots = sorted({r["path"].split("/")[0] for r in sources["rules"]})
+    errors = []
+    for root in roots:
+        for car in (ROOT / root).rglob(f"*{SIDECAR}") if (ROOT / root).is_dir() else []:
+            stem = car.name[: -len(SIDECAR)]
+            if not [p for p in car.parent.glob(f"{stem}.*") if not p.name.endswith(SIDECAR)]:
+                errors.append(f"{car.relative_to(ROOT).as_posix()}: no file named '{stem}.<ext>' next to it")
+    return errors
+
+
 def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--changed", metavar="BASE", help="strict check for files changed since BASE")
+    parser.add_argument("--strict-all", action="store_true", help="strict check for every file")
+    parser.add_argument("--report", action="store_true", help="list files that miss the standard")
+    args = parser.parse_args()
+
     vocab, sources = load_schema()
-    errors = check_rules(sources, vocab)
+    errors = check_rules(sources, vocab) + orphan_sidecars(sources)
     items, load_errors, unindexed = load_items(vocab, sources)
     errors += load_errors
     all_ids = {i["id"] for i in items}
     for item in items:
         errors += check_item(item, vocab, all_ids)
+
+    strict = set()
+    if args.strict_all:
+        strict = all_ids
+    elif args.changed:
+        strict = changed_files(args.changed) & all_ids
+        print(f"Strict check for {len(strict)} changed file(s)")
+    for item in items:
+        if item["id"] in strict:
+            errors += [f"{item['path']}: missing {m} (see templates/)" for m in item["missing"]]
+
+    if args.report:
+        for item in items:
+            if item["missing"]:
+                print(f"{item['path']}\n    missing: {', '.join(item['missing'])}")
 
     for path in unindexed:
         print(f"warning: {path} matches no rule in schema/sources.yml and is not indexed")
@@ -77,7 +138,7 @@ def main():
             print(" -", e)
         sys.exit(1)
     missing = sum(i["needs_metadata"] for i in items)
-    print(f"Content check passed: {len(items)} items, {missing} need metadata")
+    print(f"Content check passed: {len(items)} items, {missing} not yet at the standard")
 
 
 if __name__ == "__main__":

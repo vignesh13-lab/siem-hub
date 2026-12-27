@@ -125,10 +125,10 @@ export const FILTER_GROUPS = [
   },
   {
     key: "metadata",
-    label: "Metadata",
+    label: "Standard",
     values: (item) => [item.needs_metadata ? "missing" : "complete"],
     options: () => ["complete", "missing"],
-    optionLabel: (v, k) => (k === "missing" ? "Needs metadata" : "Complete"),
+    optionLabel: (v, k) => (k === "missing" ? "Not at standard" : "Meets standard"),
   },
 ];
 

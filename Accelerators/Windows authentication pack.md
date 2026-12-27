@@ -18,4 +18,12 @@ related:
 
 # Windows authentication pack
 
-Deploy the enabler first, then the detections for your SIEM, then the dashboard.
+## Overview
+
+Everything a team needs to detect and respond to Windows authentication abuse.
+
+## Deployment
+
+1. Onboard data with the Windows event forwarding enabler.
+2. Deploy the detection for your SIEM.
+3. Install the dashboard.

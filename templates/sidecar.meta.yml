@@ -1,0 +1,10 @@
+# Metadata for a file that can't hold front matter: a dashboard, parser,
+# lookup or config. Save as <file name without extension>.meta.yml next to it,
+# e.g. "Failed logins overview.yaml" -> "Failed logins overview.meta.yml".
+title: Title in sentence case
+summary: TODO One line on what this file is.
+status: draft
+owner: SOC Engineering
+last_reviewed: YYYY-MM-DD
+source_type: [windows]       # needed for dashboards and parsers
+related: []
