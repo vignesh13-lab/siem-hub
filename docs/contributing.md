@@ -49,6 +49,17 @@ python scripts/check_frontmatter.py --report
 
 In the explorer, use the **Standard** filter to find them. When you edit an older file, the pull request check holds it to the standard, so fix what it lists.
 
+## Bulk migration (maintainers)
+
+To bring a whole folder of older files closer to the standard in one go, run the migration script. It adds the missing front matter keys as empty values with a `# TODO` comment listing the allowed choices, adds missing sections with `TODO`, and creates sidecars for dashboards, parsers and lookups. It never changes existing values, and a second run does nothing.
+
+```bash
+python scripts/migrate_legacy.py --path Splunk/            # preview
+python scripts/migrate_legacy.py --path Splunk/ --write    # apply
+```
+
+Open one pull request per folder, so each team reviews its own files. The files still show as "not standard" until someone fills in the blanks.
+
 ## Sample data only
 
 The demo repo is public. Use placeholder index names like `demo_auth` and documentation IP ranges (192.0.2.0/24, 198.51.100.0/24). No real hostnames, IPs or credentials.

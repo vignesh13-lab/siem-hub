@@ -138,7 +138,7 @@ def read_item(rel, rule, vocab):
 
     for key in LIST_FIELDS:
         meta[key] = as_list(meta.get(key))
-    if "last_reviewed" in meta:
+    if meta.get("last_reviewed") is not None:
         meta["last_reviewed"] = str(meta["last_reviewed"])
 
     order = list(vocab["platforms"])
