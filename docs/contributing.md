@@ -18,6 +18,8 @@ There are three ways to add content. All three produce the same [standard format
 4. If something is wrong, the comment lists what to fix. Edit the issue; the bot runs again and updates the same pull request.
 5. A code owner reviews and merges. The issue closes automatically.
 
+**A value isn't in the list?** For SIEM, sector, source type, category and platforms, pick **other** and type the new value in the box below it, for example `Retail` or `QRadar`. The pull request then also adds it to the allowed values, and a new SIEM gets its own folder. A maintainer approves new values as part of the review. Tactics, severity and status are fixed lists.
+
 Dashboards, parsers and lookups need a file attached, so they use the scaffold command or GitHub's **Add file → Upload files** instead.
 
 ## Import a SIEM export

@@ -10,6 +10,14 @@
 
 Only issues from people with access to the repo (owner, members, collaborators) are turned into pull requests.
 
+## Reviewing new values from the form
+
+When a contributor picks **other** and types a value, their pull request also changes `schema/vocabulary.yml` (and `schema/sources.yml` for a new SIEM), and regenerates the forms. The pull request description lists the new values. Before approving, check:
+
+- It isn't a duplicate under another name, such as `Finance` when `banking` exists. If it is, ask them to pick the existing value and edit the issue.
+- The key and label are spelled the way you want them to stay. Renaming later means editing every file that uses it.
+- For a new SIEM, the folder name and query language are right. Add folders for other content types (dashboards, hunting) in `schema/sources.yml` if needed.
+
 ## Changing the allowed values
 
 1. Edit `schema/vocabulary.yml`: platforms, sectors, source types, categories, or the upload standard.

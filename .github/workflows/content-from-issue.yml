@@ -52,7 +52,8 @@ jobs:
           git config user.name "siem-hub-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git switch -c "$BRANCH"
-          git add -- "$ITEM_PATH"
+          # The new file, plus vocabulary, folder rules and forms if new values were added.
+          git add --pathspec-from-file="$OUT_DIR/paths.txt"
           git commit -m "Add content from issue #$ISSUE_NUMBER"
           git push --force origin "$BRANCH"
           if [ -z "$(gh pr list --head "$BRANCH" --state open --json number --jq '.[].number')" ]; then

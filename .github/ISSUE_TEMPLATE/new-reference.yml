@@ -23,11 +23,26 @@ body:
   id: folder_platform
   attributes:
     label: SIEM
-    description: Which SIEM this is for. Decides the folder.
+    description: Which SIEM this is for. Decides the folder. Pick other for a SIEM not listed yet.
     options:
     - crowdstrike
+    - other
   validations:
     required: true
+- type: input
+  id: folder_platform_other
+  attributes:
+    label: New SIEM name (if you picked other)
+    description: e.g. QRadar. A maintainer approves new SIEMs in the pull request.
+  validations:
+    required: false
+- type: input
+  id: folder_platform_language
+  attributes:
+    label: Query language of the new SIEM
+    description: e.g. AQL. Only needed for a new SIEM.
+  validations:
+    required: false
 - type: input
   id: summary
   attributes:
@@ -71,6 +86,14 @@ body:
     - banking
     - healthcare
     - insurance
+    - other
+  validations:
+    required: false
+- type: input
+  id: fmo_other
+  attributes:
+    label: New sector (if you picked other)
+    description: Comma-separated, e.g. Retail. A maintainer approves new values in the pull request.
   validations:
     required: false
 - type: dropdown
@@ -91,6 +114,14 @@ body:
     - cloud
     - ot
     - application
+    - other
+  validations:
+    required: false
+- type: input
+  id: source_type_other
+  attributes:
+    label: New source type (if you picked other)
+    description: Comma-separated, e.g. Kubernetes. A maintainer approves new values in the pull request.
   validations:
     required: false
 - type: dropdown

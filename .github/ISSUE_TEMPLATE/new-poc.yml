@@ -62,8 +62,16 @@ body:
     - sentinel
     - defender
     - crowdstrike
+    - other
   validations:
     required: true
+- type: input
+  id: platforms_other
+  attributes:
+    label: New platform (if you picked other)
+    description: Comma-separated, e.g. QRadar. A maintainer approves new values in the pull request.
+  validations:
+    required: false
 - type: dropdown
   id: fmo
   attributes:
@@ -74,6 +82,14 @@ body:
     - banking
     - healthcare
     - insurance
+    - other
+  validations:
+    required: false
+- type: input
+  id: fmo_other
+  attributes:
+    label: New sector (if you picked other)
+    description: Comma-separated, e.g. Retail. A maintainer approves new values in the pull request.
   validations:
     required: false
 - type: dropdown
@@ -94,6 +110,14 @@ body:
     - cloud
     - ot
     - application
+    - other
+  validations:
+    required: false
+- type: input
+  id: source_type_other
+  attributes:
+    label: New source type (if you picked other)
+    description: Comma-separated, e.g. Kubernetes. A maintainer approves new values in the pull request.
   validations:
     required: false
 - type: dropdown
