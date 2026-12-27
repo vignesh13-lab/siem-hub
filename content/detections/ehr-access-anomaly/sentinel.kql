@@ -1,0 +1,4 @@
+DemoEhrAudit_CL
+| where Action_s == "record_view"
+| summarize Patients = dcount(PatientId_s) by User_s, bin(TimeGenerated, 1h)
+| where Patients > 50

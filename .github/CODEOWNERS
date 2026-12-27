@@ -1,5 +1,9 @@
-# Every change needs approval from the owners below
-*                    @vignesh13-lab
-/docs/detections/    @vignesh13-lab
-/docs/sops/          @vignesh13-lab
-/content/spl/        @vignesh13-lab
+# Every change needs approval from the owners below.
+*                       @vignesh13-lab
+/content/               @vignesh13-lab
+# Maintainers only
+/schema/                @vignesh13-lab
+/scripts/               @vignesh13-lab
+/explorer/              @vignesh13-lab
+/.github/               @vignesh13-lab
+/mkdocs.yml             @vignesh13-lab

@@ -1,2 +1,7 @@
 .venv/
 site/
+__pycache__/
+explorer/node_modules/
+explorer/dist/
+explorer/public/data/
+explorer/public/content/

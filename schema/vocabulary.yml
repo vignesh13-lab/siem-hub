@@ -1,0 +1,78 @@
+# Allowed values for content metadata.
+# The validator rejects anything not listed here, and the explorer builds its
+# filters and labels from this file. Edit here to add a platform, sector, etc.
+
+repo_url: https://github.com/vignesh13-lab/siem-hub
+
+# Folder under content/ -> type id and label.
+types:
+  detections:   { id: detection,   label: Detection }
+  sops:         { id: sop,         label: SOP }
+  pocs:         { id: poc,         label: POC }
+  assets:       { id: asset,       label: Asset }
+  accelerators: { id: accelerator, label: Accelerator }
+  enablers:     { id: enabler,     label: Enabler }
+  guides:       { id: doc,         label: Doc }
+
+# A query file is named <platform>.<ext>, e.g. splunk.spl.
+platforms:
+  splunk:      { label: Splunk,      language: SPL, ext: spl }
+  sentinel:    { label: Sentinel,    language: KQL, ext: kql }
+  crowdstrike: { label: CrowdStrike, language: CQL, ext: cql }
+
+# Sector, called FMO by the team. "all" matches every sector filter.
+fmo:
+  all: All sectors
+  banking: Banking
+  healthcare: Healthcare
+  insurance: Insurance
+
+source_types:
+  windows: Windows
+  linux: Linux
+  macos: macOS
+  edr: EDR
+  identity: Identity
+  firewall: Firewall
+  proxy: Proxy
+  dns: DNS
+  email: Email
+  cloud: Cloud
+  application: Application
+
+# MITRE ATT&CK Enterprise tactics.
+tactics:
+  reconnaissance: { id: TA0043, label: Reconnaissance }
+  resource-development: { id: TA0042, label: Resource Development }
+  initial-access: { id: TA0001, label: Initial Access }
+  execution: { id: TA0002, label: Execution }
+  persistence: { id: TA0003, label: Persistence }
+  privilege-escalation: { id: TA0004, label: Privilege Escalation }
+  defense-evasion: { id: TA0005, label: Defense Evasion }
+  credential-access: { id: TA0006, label: Credential Access }
+  discovery: { id: TA0007, label: Discovery }
+  lateral-movement: { id: TA0008, label: Lateral Movement }
+  collection: { id: TA0009, label: Collection }
+  command-and-control: { id: TA0011, label: Command and Control }
+  exfiltration: { id: TA0010, label: Exfiltration }
+  impact: { id: TA0040, label: Impact }
+
+# Optional display names for technique IDs. Unknown IDs still work.
+technique_names:
+  T1059: Command and Scripting Interpreter
+  T1059.001: PowerShell
+  T1098: Account Manipulation
+  T1110: Brute Force
+  T1110.001: Password Guessing
+  T1110.003: Password Spraying
+  T1213: Data from Information Repositories
+  T1565.002: Transmitted Data Manipulation
+  T1078: Valid Accounts
+
+severity: [low, medium, high, critical]
+status: [draft, testing, production, deprecated]
+
+# Fields every item needs, plus extra ones per type.
+required:
+  all: [title, summary, owner, status, last_reviewed]
+  detection: [severity, source_type, tactics, techniques]

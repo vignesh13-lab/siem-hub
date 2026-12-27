@@ -1,0 +1,11 @@
+<dashboard version="1.1">
+  <label>Authentication overview (demo)</label>
+  <row>
+    <panel>
+      <title>Failed logins by source</title>
+      <chart>
+        <search><query>index=demo_auth action=failure | timechart count by src</query></search>
+      </chart>
+    </panel>
+  </row>
+</dashboard>

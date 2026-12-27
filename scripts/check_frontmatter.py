@@ -1,47 +1,76 @@
+"""Validate every item under content/ against schema/vocabulary.yml.
+
+Run: python scripts/check_frontmatter.py
+"""
+import datetime
 import re
 import sys
-from pathlib import Path
 
-import yaml
+from siemhub import load_items, load_vocab
 
-RULES = {
-    "docs/detections": ["title", "mitre", "data_source", "severity", "owner", "status"],
-    "docs/sops": ["title", "owner", "last_reviewed"],
-}
-SEVERITIES = {"low", "medium", "high", "critical"}
-STATUSES = {"draft", "testing", "production", "deprecated"}
-MITRE = re.compile(r"^T\d{4}(\.\d{3})?$")
+TECHNIQUE = re.compile(r"^T\d{4}(\.\d{3})?$")
 
-errors = []
 
-for folder, required in RULES.items():
-    for path in sorted(Path(folder).glob("*.md")):
-        if path.name == "index.md":
-            continue
-        text = path.read_text(encoding="utf-8")
-        match = re.match(r"^---\n(.*?)\n---\n", text, re.S)
-        if not match:
-            errors.append(f"{path}: missing front matter block")
-            continue
+def check(item, vocab, all_ids):
+    where = f"{item['path']}/README.md"
+    errors = []
+    required = vocab["required"]["all"] + vocab["required"].get(item["type"], [])
+    for key in required:
+        if not item.get(key):
+            errors.append(f"{where}: missing '{key}'")
+
+    def allowed(field, values, choices):
+        for v in values:
+            if v not in choices:
+                errors.append(f"{where}: {field} '{v}' is not allowed; use one of {sorted(choices)}")
+
+    allowed("fmo", item["fmo"], vocab["fmo"])
+    allowed("source_type", item["source_type"], vocab["source_types"])
+    allowed("tactics", item["tactics"], vocab["tactics"])
+    allowed("platforms", item["platforms"], vocab["platforms"])
+    if item.get("severity") is not None:
+        allowed("severity", [str(item["severity"])], vocab["severity"])
+    if item.get("status") is not None:
+        allowed("status", [str(item["status"])], vocab["status"])
+
+    for t in item["techniques"]:
+        if not TECHNIQUE.match(t):
+            errors.append(f"{where}: technique '{t}' should look like T1110 or T1110.001")
+    for r in item["related"]:
+        if r not in all_ids:
+            errors.append(f"{where}: related item '{r}' does not exist")
+    if item.get("last_reviewed"):
         try:
-            meta = yaml.safe_load(match.group(1)) or {}
-        except yaml.YAMLError as exc:
-            errors.append(f"{path}: invalid YAML ({exc})")
-            continue
-        for key in required:
-            if not meta.get(key):
-                errors.append(f"{path}: missing '{key}'")
-        if "severity" in required and meta.get("severity") and str(meta["severity"]).lower() not in SEVERITIES:
-            errors.append(f"{path}: severity must be one of {sorted(SEVERITIES)}")
-        if "status" in required and meta.get("status") and str(meta["status"]).lower() not in STATUSES:
-            errors.append(f"{path}: status must be one of {sorted(STATUSES)}")
-        if "mitre" in required and meta.get("mitre") and not MITRE.match(str(meta["mitre"])):
-            errors.append(f"{path}: mitre '{meta['mitre']}' is not like T1110 or T1110.001")
+            datetime.date.fromisoformat(item["last_reviewed"])
+        except ValueError:
+            errors.append(f"{where}: last_reviewed must be a date like 2026-11-01")
 
-if errors:
-    print("Front matter check failed:")
-    for e in errors:
-        print(" -", e)
-    sys.exit(1)
+    for platform, q in item["queries"].items():
+        ext = vocab["platforms"][platform]["ext"]
+        if not q["file"].endswith(f".{ext}"):
+            errors.append(f"{item['path']}/{q['file']}: {platform} queries use .{ext}")
+        if not q["text"]:
+            errors.append(f"{item['path']}/{q['file']}: query file is empty")
+    if item["type"] == "detection" and not item["queries"]:
+        errors.append(f"{item['path']}: a detection needs at least one query file, e.g. splunk.spl")
+    return errors
 
-print("Front matter check passed")
+
+def main():
+    vocab = load_vocab()
+    loaded = list(load_items(vocab))
+    all_ids = {item["id"] for item, _ in loaded}
+    errors = []
+    for item, load_errors in loaded:
+        errors += load_errors or check(item, vocab, all_ids)
+
+    if errors:
+        print("Content check failed:")
+        for e in errors:
+            print(" -", e)
+        sys.exit(1)
+    print(f"Content check passed ({len(loaded)} items)")
+
+
+if __name__ == "__main__":
+    main()

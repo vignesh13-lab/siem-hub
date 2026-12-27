@@ -17,9 +17,20 @@ jobs:
         with:
           python-version: "3.12"
           cache: pip
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: explorer/package-lock.json
       - run: pip install -r requirements.txt
       - run: python scripts/check_frontmatter.py
-      - run: mkdocs build --strict
+      - run: python scripts/build_data.py
+      - run: npm ci
+        working-directory: explorer
+      # Explorer at the site root, MkDocs guides under /docs/.
+      - run: npm run build -- --outDir ../site --emptyOutDir
+        working-directory: explorer
+      - run: mkdocs build --strict --site-dir site/docs
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site

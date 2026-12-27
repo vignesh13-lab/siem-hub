@@ -1,0 +1,4 @@
+index=demo_ehr action=record_view
+| bin _time span=1h
+| stats dc(patient_id) as patients by _time, user
+| where patients > 50

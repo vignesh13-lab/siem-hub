@@ -1,14 +1,12 @@
-site_name: SIEM Hub
-site_description: Detections, accelerators and SOPs for our SIEM
+site_name: SIEM Hub docs
+site_description: How to use and contribute to SIEM Hub
 repo_url: https://github.com/vignesh13-lab/siem-hub
 edit_uri: edit/main/docs/
 
 theme:
   name: material
   features:
-    - navigation.tabs
     - navigation.indexes
-    - navigation.sections
     - navigation.top
     - search.suggest
     - search.highlight
@@ -21,5 +19,3 @@ markdown_extensions:
   - attr_list
   - pymdownx.highlight
   - pymdownx.superfences
-  - pymdownx.tabbed:
-      alternate_style: true
