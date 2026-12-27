@@ -79,7 +79,7 @@ function ListPage({ data, route }) {
     <>
       <section className="hero">
         <h1>Content explorer</h1>
-        <p>Detections, SOPs, POCs, assets, accelerators and enablers across every SIEM.</p>
+        <p>Detections, hunting queries, dashboards, parsers, SOPs and more, across every SIEM.</p>
         <input
           className="search"
           type="search"

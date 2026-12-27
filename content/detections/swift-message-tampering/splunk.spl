@@ -1,3 +1,0 @@
-index=demo_swift sourcetype=demo:swift:audit event=message_modified
-| where isnotnull(previous_amount) AND amount != previous_amount AND isnull(ticket)
-| table _time, message_ref, user, previous_amount, amount, beneficiary

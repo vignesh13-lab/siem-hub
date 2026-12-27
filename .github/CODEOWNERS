@@ -1,7 +1,6 @@
 # Every change needs approval from the owners below.
 *                       @vignesh13-lab
-/content/               @vignesh13-lab
-# Maintainers only
+# Maintainers only: rules, vocabulary, tooling and site
 /schema/                @vignesh13-lab
 /scripts/               @vignesh13-lab
 /explorer/              @vignesh13-lab

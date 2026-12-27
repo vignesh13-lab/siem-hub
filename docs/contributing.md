@@ -2,16 +2,13 @@
 
 Only designated contributors can add content. Every change goes through a pull request and needs code-owner approval.
 
-## Add an item
+## Add content
 
 1. Create a branch.
-2. Copy a template folder into `content/<type>/<your-item-name>/`:
-    - detections: `templates/detection/`
-    - everything else: `templates/other/`
-3. Fill in the front matter in `README.md` and write the description below it.
-4. Add one query file per SIEM, named after the platform: `splunk.spl`, `sentinel.kql`, `crowdstrike.cql`. Delete the ones you don't need.
-5. Put attachments (dashboards, lookups, scripts) in the same folder.
-6. Run the checks, then push and open a pull request:
+2. Put your file in the folder for its platform and type, the same as today. For example, a Splunk use case goes in `Splunk/Usecases/`.
+3. For a Markdown use case, start from `templates/usecase.md`: a `# Title`, then the query in a code block marked `spl`, `kql` or `cql`.
+4. Add front matter if you can. It's optional, but without it the item only shows under the platform and type filters and gets a "needs metadata" label.
+5. Run the checks, then push and open a pull request:
 
 ```bash
 python scripts/check_frontmatter.py
@@ -19,21 +16,25 @@ python scripts/build_data.py
 mkdocs build --strict
 ```
 
-## Folders
+## How files are indexed
 
-| Folder | Type |
-|---|---|
-| `content/detections/` | Detection |
-| `content/sops/` | SOP |
-| `content/pocs/` | POC |
-| `content/assets/` | Asset |
-| `content/accelerators/` | Accelerator |
-| `content/enablers/` | Enabler |
-| `content/guides/` | Doc |
+`schema/sources.yml` maps folders to a platform and type. For example, everything under `CrowdstrikeNGSIEM/Parsers/` is a CrowdStrike parser. Each file is one item.
 
-## Add a new label value
+- **Markdown files**: the title comes from the first `#` heading, or the file name. Code blocks marked `spl`, `kql` or `cql` become query tabs with a Copy button. An unmarked code block counts as the folder's platform.
+- **Query files** (`.spl`, `.kql`, `.cql`, `.txt`) in detection or hunting folders: the whole file is the query.
+- **Other files** (dashboards, parsers, lookups, configs): shown as a preview with a download link.
 
-Allowed values live in `schema/vocabulary.yml`. Adding a platform, sector or source type there is a maintainer change, so ask in your pull request.
+The check script warns about files under a platform folder that no rule covers. Ask a maintainer to add a rule for a new folder.
+
+## Link related content
+
+List other files by path in `related`, for example the same detection for another SIEM, or its SOP. Links show on both items.
+
+```yaml
+related:
+  - Sentinel/AnalyticalRules/Brute force login attempts.md
+  - SOPs/Account compromise response.md
+```
 
 ## Sample data only
 

@@ -42,7 +42,7 @@ export function listHash({ q, sort, filters }) {
   return s ? `#/?${s}` : "#/";
 }
 
-export const itemHash = (id) => `#/item/${id}`;
+export const itemHash = (id) => `#/item/${encodeURIComponent(id)}`;
 
 // The list URL the user last saw, so "Back to results" keeps their filters.
 let lastList = "#/";
@@ -51,15 +51,14 @@ export const lastListHash = () => lastList;
 
 // ---------- filters
 
-const typeLabel = (vocab, id) =>
-  Object.values(vocab.types).find((t) => t.id === id)?.label || id;
+const typeLabel = (vocab, id) => vocab.types[id] || id;
 
 export const FILTER_GROUPS = [
   {
     key: "type",
     label: "Type",
     values: (item) => [item.type],
-    options: (v) => Object.values(v.types).map((t) => t.id),
+    options: (v) => Object.keys(v.types),
     optionLabel: typeLabel,
   },
   {
@@ -68,6 +67,13 @@ export const FILTER_GROUPS = [
     values: (item) => item.platforms,
     options: (v) => Object.keys(v.platforms),
     optionLabel: (v, k) => v.platforms[k]?.label || k,
+  },
+  {
+    key: "category",
+    label: "Category",
+    values: (item) => item.category,
+    options: (v) => Object.keys(v.categories),
+    optionLabel: (v, k) => v.categories[k] || k,
   },
   {
     key: "tactic",
@@ -113,9 +119,16 @@ export const FILTER_GROUPS = [
   {
     key: "status",
     label: "Status",
-    values: (item) => [item.status],
+    values: (item) => (item.status ? [item.status] : []),
     options: (v) => v.status,
     optionLabel: (v, k) => cap(k),
+  },
+  {
+    key: "metadata",
+    label: "Metadata",
+    values: (item) => [item.needs_metadata ? "missing" : "complete"],
+    options: () => ["complete", "missing"],
+    optionLabel: (v, k) => (k === "missing" ? "Needs metadata" : "Complete"),
   },
 ];
 
@@ -140,6 +153,8 @@ export function matchesSearch(item, q, vocab) {
     item.summary,
     item.id,
     item.owner,
+    item.path,
+    item.body,
     ...item.techniques,
     ...item.techniques.map((t) => vocab.technique_names?.[t] || ""),
     ...item.tactics.map((t) => vocab.tactics[t]?.label || t),

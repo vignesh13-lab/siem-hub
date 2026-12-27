@@ -1,2 +1,0 @@
-index=demo_index sourcetype=demo:sourcetype
-| stats count by host

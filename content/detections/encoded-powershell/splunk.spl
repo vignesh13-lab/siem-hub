@@ -1,2 +1,0 @@
-index=demo_windows EventCode=4688 (CommandLine="*-enc *" OR CommandLine="*-EncodedCommand*")
-| table _time, host, user, ParentProcessName, CommandLine

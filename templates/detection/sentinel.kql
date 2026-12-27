@@ -1,2 +1,0 @@
-DemoTable
-| summarize count() by Computer

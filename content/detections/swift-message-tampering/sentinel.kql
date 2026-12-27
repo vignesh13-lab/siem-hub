@@ -1,4 +1,0 @@
-DemoSwiftAudit_CL
-| where Event_s == "message_modified"
-| where Amount_d != PreviousAmount_d and isempty(Ticket_s)
-| project TimeGenerated, MessageRef_s, User_s, PreviousAmount_d, Amount_d, Beneficiary_s

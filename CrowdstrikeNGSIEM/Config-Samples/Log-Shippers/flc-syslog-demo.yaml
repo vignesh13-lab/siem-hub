@@ -1,0 +1,12 @@
+# Falcon LogScale Collector: receive syslog on UDP 514 (demo values)
+sources:
+  syslog_udp:
+    type: syslog
+    mode: udp
+    port: 514
+    sink: demo_sink
+sinks:
+  demo_sink:
+    type: hec
+    url: https://example.invalid/api/ingest
+    token: ${DEMO_INGEST_TOKEN}

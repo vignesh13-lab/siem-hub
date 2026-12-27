@@ -1,19 +1,22 @@
 # SIEM Hub
 
-One place for SIEM content: detections for Splunk, Sentinel and CrowdStrike, SOPs, POCs, assets, accelerators, enablers and docs. The site has a filterable explorer and contributor docs.
+One place for SIEM content: Splunk, Sentinel, Defender XDR and CrowdStrike detections, hunting queries, dashboards, parsers, lookups, SOPs, POCs, accelerators and docs. The site has a filterable explorer and contributor docs.
 
 Demo repo: sample data only.
 
 ## Layout
 
+Content stays in platform folders, the way the team already works:
+
 ```
-content/<type>/<item>/README.md   metadata (front matter) and write-up
-content/<type>/<item>/splunk.spl  one query file per SIEM
-schema/vocabulary.yml             allowed label values
-scripts/                          validator and data builder
-explorer/                         Vite + React explorer (site root)
-docs/                             MkDocs guides (site /docs/)
-templates/                        starting points for new items
+Splunk/  Sentinel/  Microsoft XDR/  CrowdstrikeNGSIEM/  OT-Splunk-Detections/
+SOPs/  POCs/  Accelerators/  Enablers/  Guides/
+schema/sources.yml      folder -> platform and type rules
+schema/vocabulary.yml   allowed label values
+scripts/                indexer, validator, data builder
+explorer/               Vite + React explorer (site root)
+docs/                   MkDocs guides (site /docs/)
+templates/usecase.md    starting point for a use case
 ```
 
 ## Run locally

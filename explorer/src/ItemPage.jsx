@@ -1,12 +1,13 @@
 import { useEffect, useState } from "react";
 import Markdown from "react-markdown";
 import remarkGfm from "remark-gfm";
-import { Badges } from "./ItemCard.jsx";
-import ItemCard from "./ItemCard.jsx";
+import ItemCard, { Badges } from "./ItemCard.jsx";
 import { lastListHash } from "./lib.js";
 
 // Markdown is rendered by react-markdown, which escapes raw HTML.
-const fileUrl = (item, name) => `./${item.path}/${encodeURIComponent(name)}`;
+const encodePath = (path) => path.split("/").map(encodeURIComponent).join("/");
+const fileUrl = (item) => `./files/${encodePath(item.path)}`;
+const fileName = (item) => item.path.split("/").pop();
 
 export default function ItemPage({ data, id }) {
   const { items, vocabulary: vocab } = data;
@@ -29,6 +30,7 @@ export default function ItemPage({ data, id }) {
 
   const rows = [
     ["Platforms", item.platforms.map((p) => vocab.platforms[p]?.label || p)],
+    ["Category", item.category.map((c) => vocab.categories[c] || c)],
     [
       "MITRE tactics",
       item.tactics.map((t) => (
@@ -50,6 +52,7 @@ export default function ItemPage({ data, id }) {
     ["Source types", item.source_type.map((s) => vocab.source_types[s] || s)],
     ["Owner", [item.owner]],
     ["Last reviewed", [item.last_reviewed]],
+    ["File", [<code key="p">{item.path}</code>]],
   ].filter(([, v]) => v.length && v[0]);
 
   return (
@@ -59,33 +62,33 @@ export default function ItemPage({ data, id }) {
       </a>
       <Badges item={item} vocab={vocab} />
       <h1>{item.title}</h1>
-      <p className="lead">{item.summary}</p>
+      {item.summary && <p className="lead">{item.summary}</p>}
 
       <div className="itemgrid">
         <div>
           {Object.keys(item.queries).length > 0 && <Queries item={item} vocab={vocab} />}
+          {item.preview != null && (
+            <CodeBox label={`${fileName(item)} · ${item.format.toUpperCase()}`} text={item.preview}>
+              <a href={fileUrl(item)} download={fileName(item)}>Download</a>
+            </CodeBox>
+          )}
+          {item.preview == null && Object.keys(item.queries).length === 0 && !item.body && (
+            <p className="notice">
+              No preview for this file type. <a href={fileUrl(item)} download={fileName(item)}>Download {fileName(item)}</a>
+            </p>
+          )}
           {item.body && (
             <div className="prose">
               <Markdown remarkPlugins={[remarkGfm]}>{item.body}</Markdown>
             </div>
           )}
-          {item.files.length > 0 && (
-            <section>
-              <h2>Files</h2>
-              <ul className="files">
-                {item.files.map((f) => (
-                  <li key={f.name}>
-                    <a href={fileUrl(item, f.name)} download>
-                      {f.name}
-                    </a>{" "}
-                    <span className="muted">{formatSize(f.size)}</span>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          )}
         </div>
         <aside className="facts">
+          {item.needs_metadata && (
+            <p className="hint">
+              This file has little or no front matter, so it only appears under platform and type filters.
+            </p>
+          )}
           <dl>
             {rows.map(([k, v]) => (
               <div key={k}>
@@ -98,9 +101,16 @@ export default function ItemPage({ data, id }) {
               </div>
             ))}
           </dl>
-          <a className="edit" href={`${vocab.repo_url}/tree/main/${item.path}`} target="_blank" rel="noreferrer">
-            View on GitHub
-          </a>
+          <div className="actions">
+            <a href={fileUrl(item)} download={fileName(item)}>Download file</a>
+            <a
+              href={`${vocab.repo_url}/blob/${vocab.default_branch || "main"}/${encodePath(item.path)}`}
+              target="_blank"
+              rel="noreferrer"
+            >
+              View on GitHub
+            </a>
+          </div>
         </aside>
       </div>
 
@@ -118,22 +128,38 @@ export default function ItemPage({ data, id }) {
   );
 }
 
-function Queries({ item, vocab }) {
-  const platforms = Object.keys(item.queries);
-  const [tab, setTab] = useState(platforms[0]);
+function CodeBox({ label, text, children }) {
   const [copied, setCopied] = useState(false);
-  const q = item.queries[tab] || item.queries[platforms[0]];
-  const info = vocab.platforms[tab] || {};
-
   const copy = async () => {
     try {
-      await navigator.clipboard.writeText(q.text);
+      await navigator.clipboard.writeText(text);
       setCopied(true);
       setTimeout(() => setCopied(false), 1500);
     } catch {
       setCopied(false);
     }
   };
+  return (
+    <div className="codebox">
+      <div className="codebar">
+        <span className="muted">{label}</span>
+        <span>
+          {children}
+          <button onClick={copy}>{copied ? "Copied" : "Copy"}</button>
+        </span>
+      </div>
+      <pre>
+        <code>{text}</code>
+      </pre>
+    </div>
+  );
+}
+
+function Queries({ item, vocab }) {
+  const platforms = Object.keys(item.queries);
+  const [tab, setTab] = useState(platforms[0]);
+  const current = item.queries[tab] != null ? tab : platforms[0];
+  const info = vocab.platforms[current] || {};
 
   return (
     <section className="queries">
@@ -142,8 +168,8 @@ function Queries({ item, vocab }) {
           <button
             key={p}
             role="tab"
-            aria-selected={p === tab}
-            className={p === tab ? "active" : ""}
+            aria-selected={p === current}
+            className={p === current ? "active" : ""}
             onClick={() => setTab(p)}
           >
             {vocab.platforms[p]?.label || p}
@@ -151,26 +177,7 @@ function Queries({ item, vocab }) {
           </button>
         ))}
       </div>
-      <div className="codebox">
-        <div className="codebar">
-          <span className="muted">
-            {q.file} · {info.language}
-          </span>
-          <span>
-            <a href={fileUrl(item, q.file)} download>
-              Download
-            </a>
-            <button onClick={copy}>{copied ? "Copied" : "Copy"}</button>
-          </span>
-        </div>
-        <pre>
-          <code>{q.text}</code>
-        </pre>
-      </div>
+      <CodeBox label={`${info.label || current} · ${info.language || ""}`} text={item.queries[current]} />
     </section>
   );
-}
-
-function formatSize(bytes) {
-  return bytes < 1024 ? `${bytes} B` : `${(bytes / 1024).toFixed(1)} KB`;
 }
