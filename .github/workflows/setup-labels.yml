@@ -1,0 +1,26 @@
+name: setup-labels
+
+# Creates the labels the upload forms apply. Run once from the Actions tab
+# (and again after adding a content type). Safe to re-run.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  issues: write
+
+jobs:
+  labels:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - run: |
+          python scripts/build_issue_forms.py --labels | while read -r label; do
+            gh label create "$label" --force --color 0B64DD --description "Upload form"
+          done

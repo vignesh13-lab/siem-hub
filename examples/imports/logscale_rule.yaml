@@ -1,0 +1,11 @@
+# Sample CrowdStrike LogScale / NG-SIEM rule (demo values)
+- name: Admin share access from workstation
+  description: A workstation connects to ADMIN$ on another host.
+  severity: 70
+  status: active
+  queryString: |
+    #event_simpleName=SmbClientShareOpenedEtw ShareName=/ADMIN\$/i
+    | groupBy([ComputerName, ShareName])
+  mitre_attack:
+    - tactic_id: TA0008
+      technique_id: T1021.002

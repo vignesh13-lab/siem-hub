@@ -4,3 +4,4 @@ Guides for using and contributing to SIEM Hub. To find content, use the **Explor
 
 - [Contributing](contributing.md): add or change content.
 - [Upload standard](standards.md): required fields and sections for each content type.
+- [Maintainers](maintainers.md): one-time setup, changing allowed values, bulk work.

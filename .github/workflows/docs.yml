@@ -25,6 +25,8 @@ jobs:
           cache: npm
           cache-dependency-path: explorer/package-lock.json
       - run: pip install -r requirements.txt
+      # The upload forms must match schema/vocabulary.yml.
+      - run: python scripts/build_issue_forms.py --check
       # Pull requests: files added or changed must meet the upload standard.
       - if: github.event_name == 'pull_request'
         run: python scripts/check_frontmatter.py --changed "origin/$BASE_REF"
